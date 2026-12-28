@@ -1,0 +1,30 @@
+# Dependencies, build output and tool caches
+node_modules/
+dist/
+.astro/
+.vite/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.local
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Logs, editors and system files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local project notes and agent instructions
+/docs/
+/AGENTS.md

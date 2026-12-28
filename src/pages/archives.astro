@@ -1,0 +1,14 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Row from '../components/Row.astro';
+import {getPosts,dateText} from '../posts';
+const posts=await getPosts();
+const years=[...new Set(posts.map(p=>dateText(p).slice(0,4)))];
+---
+<Shell title="归档">
+  <h1 class="heading">文章归档</h1>
+  {years.map(year=><section class="mb-9">
+    <h2 class="text-2xl font-medium mb-2">{year}<small class="quiet ml-3 text-xs">{posts.filter(p=>dateText(p).startsWith(year)).length} 篇</small></h2>
+    {posts.filter(p=>dateText(p).startsWith(year)).map(p=><Row post={p} mini/>)}
+  </section>)}
+</Shell>

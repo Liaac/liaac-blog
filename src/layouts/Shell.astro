@@ -1,0 +1,59 @@
+---
+import '../styles/site.css';
+interface Props { title?: string; description?: string; }
+const {title, description='后端开发、个人项目和生活随笔。'} = Astro.props;
+const links = [['/', '文章'], ['/archives/', '归档'], ['/projects/', '项目'], ['/about/', '关于']];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/sun.svg" />
+    <title>{title ? title + ' · 记录的地平线' : '记录的地平线'}</title>
+    <script is:inline>
+      let night = matchMedia('(prefers-color-scheme: dark)').matches;
+      try {night = (localStorage.getItem('liaac-theme') ?? (night ? 'dark':'light'))==='dark'} catch {}
+      document.documentElement.classList.toggle('dark',night);
+    </script>
+  </head>
+  <body>
+    <div class="max-w-[808px] px-5 sm:px-8 mx-auto min-h-screen flex flex-col">
+      <header class="mast flex items-center justify-between">
+        <a href="/" class="brand flex items-center gap-2.5" aria-label="记录的地平线首页">
+          <img src="/sun.svg" alt="" width="32" height="32"/><span>liaac<span class="quiet">.cn</span></span>
+        </a>
+        <nav class="flex items-center gap-5 sm:gap-7" aria-label="主导航">
+          {links.map(([href,label])=><a href={href} aria-current={(Astro.url.pathname===href || (href==='/' && Astro.url.pathname.startsWith('/posts/'))) ? 'page':undefined}>{label}</a>)}
+          <div class="flex items-center gap-2 sm:gap-3">
+            <a href="/search/" class="tool" aria-label="搜索文章" title="搜索文章 (⌘ K / Ctrl K)">
+              <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+            </a>
+            <button id="mode" class="tool" aria-label="切换深浅色" title="切换深浅色">
+              <svg class="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+              <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+            </button>
+          </div>
+        </nav>
+      </header>
+      <main class="flex-1"><slot /></main>
+      <footer class="mt-14 flex justify-between py-6 text-xs quiet border-t border-line">
+        <span>© LIAAC　·　示例站</span><span>Built with Astro</span>
+      </footer>
+    </div>
+    <script>
+      document.querySelector('#mode')?.addEventListener('click',()=>{
+        const dark=document.documentElement.classList.toggle('dark');
+        try {localStorage.setItem('liaac-theme',dark?'dark':'light')} catch {}
+      });
+      document.addEventListener('keydown',e=>{
+        if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==='k'){
+          e.preventDefault();
+          const input=document.querySelector<HTMLInputElement>('#query');
+          if(input) input.focus(); else location.assign('/search/');
+        }
+      });
+    </script>
+  </body>
+</html>

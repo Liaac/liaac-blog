@@ -1,0 +1,43 @@
+---
+import {render} from 'astro:content';
+import Shell from '../../layouts/Shell.astro';
+import Power from '../../components/Power';
+import {getPosts,dateText,readingTime,type Post} from '../../posts';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p,i)=>({params:{id:p.id},props:{p, next:posts[i+1]}}));
+}
+interface Props { p:Post; next?:Post; }
+const {p,next}=Astro.props;
+const { Content, headings }=await render(p);
+const toc=headings.filter(h=>h.depth===2);
+---
+<Shell title={p.data.title} description={p.data.summary}>
+  <article class="max-w-[660px] mx-auto mt-9 sm:mt-14">
+    <a href="/archives/" class="quiet text-sm">← 全部文章</a>
+    <h1 class="font-semibold text-[clamp(25px,4vw,32px)] leading-snug mt-5 mb-3">{p.data.title}</h1>
+    <div class="quiet text-sm mb-8">{dateText(p)}　·　{p.data.tag}　·　约 {readingTime(p)} 分钟</div>
+    {toc.length>1 && <details class="toc">
+      <summary>文章目录</summary>
+      {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+    </details>}
+    <div class="prose"><Content/></div>
+    {p.data.wattageDemo && <Power client:visible/>}
+    {next && <a class="mt-12 block border-t border-line pt-5" href={'/posts/'+next.id+'/'}><span class="quiet text-xs block mb-2">下一篇</span>{next.data.title} →</a>}
+  </article>
+  <script>
+    document.querySelectorAll('article pre').forEach(pre=>{
+      const button = document.createElement('button');
+      button.className='copy';
+      button.textContent='复制';
+      button.onclick=async()=>{
+        try {
+          await navigator.clipboard.writeText(pre.querySelector('code')?.textContent || '');
+          button.textContent='已复制';
+        } catch {button.textContent='请手动复制'}
+        setTimeout(()=>button.textContent='复制',1800);
+      };
+      pre.appendChild(button);
+    });
+  </script>
+</Shell>

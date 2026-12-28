@@ -1,0 +1,11 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Search from '../components/Search';
+import {getPosts,toItem} from '../posts';
+const posts=(await getPosts()).map(toItem);
+---
+<Shell title="搜索">
+  <h1 class="heading">搜索文章</h1>
+  <Search client:load posts={posts}/>
+  <noscript>搜索需要启用浏览器 JavaScript。也可以浏览<a href="/archives/">文章归档</a>。</noscript>
+</Shell>

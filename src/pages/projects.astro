@@ -1,0 +1,10 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Row from '../components/Row.astro';
+import {getPosts} from '../posts';
+const posts=await getPosts();
+---
+<Shell title="项目">
+  <h1 class="heading">项目手记</h1>
+  {posts.filter(p=>p.data.tag==='项目').map(p=><Row post={p}/>)}
+</Shell>
