@@ -1,6 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'posts'>;
+export const personalMode = Boolean(import.meta.env.LIAAC_CONTENT_DIR?.trim());
+export const isDraft = (post: Post) => post.filePath?.split('/').at(-2) === 'drafts';
 export const dateText = (p: Post) => p.data.date.toISOString().slice(0, 10);
 export function readingTime(p: Post) {
   const count = p.body?.match(/[\u3400-\u9fff]|[a-zA-Z0-9]+/g)?.length ?? 0;

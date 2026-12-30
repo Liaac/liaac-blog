@@ -2,7 +2,7 @@
 import {render} from 'astro:content';
 import Shell from '../../layouts/Shell.astro';
 import Power from '../../components/Power';
-import {getPosts,dateText,readingTime,type Post} from '../../posts';
+import {getPosts,dateText,isDraft,readingTime,type Post} from '../../posts';
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((p,i)=>({params:{id:p.id},props:{p, next:posts[i+1]}}));
@@ -16,7 +16,7 @@ const toc=headings.filter(h=>h.depth===2);
   <article class="max-w-[660px] mx-auto mt-9 sm:mt-14">
     <a href="/archives/" class="quiet text-sm">← 全部文章</a>
     <h1 data-pagefind-body class="font-semibold text-[clamp(25px,4vw,32px)] leading-snug mt-5 mb-3">{p.data.title}</h1>
-    <div class="quiet text-sm mb-8">{dateText(p)}　·　{p.data.tag}　·　约 {readingTime(p)} 分钟</div>
+    <div class="quiet text-sm mb-8">{isDraft(p) && '草稿预览　·　'}{dateText(p)}　·　{p.data.tag}　·　约 {readingTime(p)} 分钟</div>
     {toc.length>1 && <details class="toc">
       <summary>文章目录</summary>
       {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}

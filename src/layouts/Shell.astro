@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import {personalMode} from '../posts';
 interface Props { title?: string; description?: string; }
 const {title, description='后端开发、个人项目和生活随笔。'} = Astro.props;
 const links = [['/', '文章'], ['/archives/', '归档'], ['/projects/', '项目'], ['/about/', '关于']];
@@ -39,7 +40,7 @@ const links = [['/', '文章'], ['/archives/', '归档'], ['/projects/', '项目
       </header>
       <main class="flex-1"><slot /></main>
       <footer class="mt-14 flex justify-between py-6 text-xs quiet border-t border-line">
-        <span>© LIAAC　·　示例站</span><span>Built with Astro</span>
+        <span>© LIAAC{!personalMode && '　·　示例站'}</span><span>Built with Astro</span>
       </footer>
     </div>
     <script>

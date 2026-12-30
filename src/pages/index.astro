@@ -20,5 +20,6 @@ const posts=await getPosts();
       <a class="quiet text-sm" href="/archives/">全部归档 ↗</a>
     </div>
     {posts.slice(0,4).map(p=><Row post={p}/>)}
+    {posts.length===0 && <p class="quiet py-6">暂无文章。</p>}
   </section>
 </Shell>

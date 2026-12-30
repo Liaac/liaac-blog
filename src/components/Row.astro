@@ -1,5 +1,5 @@
 ---
-import { dateText, type Post } from '../posts';
+import { dateText, isDraft, type Post } from '../posts';
 interface Props { post: Post; mini?: boolean }
 const { post, mini = false } = Astro.props;
 const date=dateText(post);
@@ -7,7 +7,7 @@ const date=dateText(post);
 <a class:list={['postrow',{mini}]} href={'/posts/'+post.id+'/'}>
   <time datetime={date}>{mini?date.slice(5).replace('-','.') :date.replaceAll('-','.')}</time>
   <div class="min-w-0">
-    <h3>{post.data.title}</h3>
+    <h3>{isDraft(post) && <span class="quiet">[草稿] </span>}{post.data.title}</h3>
     {!mini && <p>{post.data.summary}</p>}
   </div>
   {!mini && <span class="topic">{post.data.tag}</span>}
