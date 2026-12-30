@@ -11,7 +11,7 @@ export async function getPosts() {
   return all.sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 export function toItem(post: Post) {
-  return { id:post.id, title:post.data.title, summary:post.data.summary,
-    date:dateText(post), tag:post.data.tag, text:post.body || '' };
+  return { url:'/posts/'+post.id+'/', title:post.data.title, summary:post.data.summary,
+    date:dateText(post), tag:post.data.tag };
 }
 export type Item = ReturnType<typeof toItem>;

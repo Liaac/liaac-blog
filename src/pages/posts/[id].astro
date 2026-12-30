@@ -15,13 +15,16 @@ const toc=headings.filter(h=>h.depth===2);
 <Shell title={p.data.title} description={p.data.summary}>
   <article class="max-w-[660px] mx-auto mt-9 sm:mt-14">
     <a href="/archives/" class="quiet text-sm">← 全部文章</a>
-    <h1 class="font-semibold text-[clamp(25px,4vw,32px)] leading-snug mt-5 mb-3">{p.data.title}</h1>
+    <h1 data-pagefind-body class="font-semibold text-[clamp(25px,4vw,32px)] leading-snug mt-5 mb-3">{p.data.title}</h1>
     <div class="quiet text-sm mb-8">{dateText(p)}　·　{p.data.tag}　·　约 {readingTime(p)} 分钟</div>
     {toc.length>1 && <details class="toc">
       <summary>文章目录</summary>
       {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
     </details>}
-    <div class="prose"><Content/></div>
+    <div class="prose" data-pagefind-body data-pagefind-index-attrs="data-tag, data-summary"
+      data-pagefind-filter="tag[data-tag]" data-tag={p.data.tag} data-summary={p.data.summary}>
+      <Content/>
+    </div>
     {p.data.wattageDemo && <Power client:visible/>}
     {next && <a class="mt-12 block border-t border-line pt-5" href={'/posts/'+next.id+'/'}><span class="quiet text-xs block mb-2">下一篇</span>{next.data.title} →</a>}
   </article>
