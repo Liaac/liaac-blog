@@ -1,0 +1,18 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Seascape from '../components/Seascape.astro';
+---
+<Shell title="找不到页面" description="这个地址没有对应的页面。" noIndex>
+  <section class="hero">
+    <div class="relative z-10">
+      <p class="quiet font-mono mb-2">404</p>
+      <h1>找不到页面</h1>
+      <div class="prose mt-5 flex gap-5 text-sm">
+        <a href="/">返回首页</a>
+        <a href="/archives/">浏览归档</a>
+        <a href="/search/">搜索文章</a>
+      </div>
+    </div>
+    <Seascape/>
+  </section>
+</Shell>

@@ -1,0 +1,53 @@
+<dialog id="image-viewer" aria-label="查看大图">
+  <div class="flex items-center gap-2 mb-2">
+    <a target="_blank" rel="noopener" class="px-2 py-2 mr-auto">打开原图 ↗</a>
+    <button type="button" class="resize-image px-2 py-2">原始尺寸</button>
+    <button type="button" class="close px-2 py-2">关闭</button>
+  </div>
+  <div class="canvas" tabindex="0" role="region" aria-label="图片">
+    <img alt="" />
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#image-viewer')!;
+  const preview = viewer.querySelector('img')!;
+  const original = viewer.querySelector('a')!;
+  const resize = viewer.querySelector<HTMLButtonElement>('.resize-image')!;
+  viewer.querySelector<HTMLButtonElement>('.close')!.onclick = () => viewer.close();
+  resize.onclick = () => {
+    const full = preview.classList.toggle('full');
+    resize.textContent = full ? '适应屏幕' : '原始尺寸';
+    if (full) preview.parentElement?.focus();
+  };
+  viewer.onclick = event => {
+    if (event.target === viewer) viewer.close();
+  };
+
+  document.querySelectorAll<HTMLImageElement>('article .prose img').forEach(image => {
+    if (image.closest('a, button') || !viewer.showModal) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'zoom';
+    button.setAttribute('aria-label', image.alt ? '放大查看' + image.alt : '查看大图');
+    const target = image.closest('picture') ?? image;
+    target.before(button);
+    button.append(target);
+    button.onclick = () => {
+      preview.classList.remove('full');
+      resize.textContent = '原始尺寸';
+      preview.alt = image.alt;
+      original.href = preview.src = image.currentSrc || image.src;
+      viewer.showModal();
+    };
+  });
+</script>
+
+<style>
+  dialog{margin:auto;background:var(--bg);color:var(--text);padding:8px 12px 12px;border-radius:12px;font-size:14px;max-width:96vw}
+  dialog::backdrop{background:rgb(10 18 26 / .8)}
+  .canvas{max-height:calc(95dvh - 72px);overflow:auto}
+  dialog img{margin:auto;max-width:min(90vw, 100%);max-height:calc(95dvh - 72px)}
+  dialog img.full{max-width:none;max-height:none}
+  :global(html:has(#image-viewer[open])){overflow:hidden}
+</style>

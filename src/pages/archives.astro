@@ -5,7 +5,7 @@ import {getPosts,dateText} from '../posts';
 const posts=await getPosts();
 const years=[...new Set(posts.map(p=>dateText(p).slice(0,4)))];
 ---
-<Shell title="归档">
+<Shell title="归档" description="按年份浏览所有技术笔记、项目手记和生活随笔。">
   <h1 class="heading">文章归档</h1>
   {posts.length===0 && <p class="quiet">暂无文章。</p>}
   {years.map(year=><section class="mb-9">

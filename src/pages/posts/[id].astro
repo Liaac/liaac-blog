@@ -1,8 +1,9 @@
 ---
 import {render} from 'astro:content';
 import Shell from '../../layouts/Shell.astro';
+import ImageViewer from '../../components/ImageViewer.astro';
 import Power from '../../components/Power';
-import {getPosts,dateText,isDraft,readingTime,type Post} from '../../posts';
+import {getPosts,dateText,isDraft,postUrl,readingTime,type Post} from '../../posts';
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((p,i)=>({params:{id:p.id},props:{p, next:posts[i+1]}}));
@@ -12,11 +13,11 @@ const {p,next}=Astro.props;
 const { Content, headings }=await render(p);
 const toc=headings.filter(h=>h.depth===2);
 ---
-<Shell title={p.data.title} description={p.data.summary}>
-  <article class="max-w-[660px] mx-auto mt-9 sm:mt-14">
+<Shell title={p.data.title} description={p.data.summary} published={p.data.date} noIndex={isDraft(p)}>
+  <article class="max-w-[660px] mx-auto mt-9 sm:mt-14 wrap-anywhere">
     <a href="/archives/" class="quiet text-sm">← 全部文章</a>
     <h1 data-pagefind-body class="font-semibold text-[clamp(25px,4vw,32px)] leading-snug mt-5 mb-3">{p.data.title}</h1>
-    <div class="quiet text-sm mb-8">{isDraft(p) && '草稿预览　·　'}{dateText(p)}　·　{p.data.tag}　·　约 {readingTime(p)} 分钟</div>
+    <div class="quiet text-sm mb-8">{isDraft(p) && '草稿预览　·　'}<time datetime={dateText(p)}>{dateText(p)}</time>　·　{p.data.tag}　·　约 {readingTime(p)} 分钟</div>
     {toc.length>1 && <details class="toc">
       <summary>文章目录</summary>
       {toc.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
@@ -26,21 +27,37 @@ const toc=headings.filter(h=>h.depth===2);
       <Content/>
     </div>
     {p.data.wattageDemo && <Power client:visible/>}
-    {next && <a class="mt-12 block border-t border-line pt-5" href={'/posts/'+next.id+'/'}><span class="quiet text-xs block mb-2">下一篇</span>{next.data.title} →</a>}
+    {next && <a class="mt-12 block border-t border-line pt-5" href={postUrl(next)}><span class="quiet text-xs block mb-2">下一篇</span>{next.data.title} →</a>}
   </article>
+  <ImageViewer/>
   <script>
-    document.querySelectorAll('article pre').forEach(pre=>{
+    // 保留原生锚点跳转，让键盘从目标段落继续阅读。
+    document.querySelectorAll<HTMLElement>('article h2[id]').forEach(heading => heading.tabIndex = -1);
+
+    document.querySelectorAll('article pre').forEach(pre => {
+      const code = pre.querySelector('code');
+      if (!code) return;
+      // 复制按钮放在滚动区域外，横向查看长代码时仍然可用。
+      const block = document.createElement('div');
+      block.className = 'code-block';
       const button = document.createElement('button');
-      button.className='copy';
-      button.textContent='复制';
-      button.onclick=async()=>{
+      button.className = 'copy';
+      button.textContent = '复制代码';
+      button.setAttribute('aria-live', 'polite');
+      let reset: number;
+      button.onclick = async () => {
+        clearTimeout(reset);
         try {
-          await navigator.clipboard.writeText(pre.querySelector('code')?.textContent || '');
-          button.textContent='已复制';
-        } catch {button.textContent='请手动复制'}
-        setTimeout(()=>button.textContent='复制',1800);
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = '已复制';
+        } catch {
+          window.getSelection()?.selectAllChildren(code);
+          button.textContent = '已选中，请手动复制';
+        }
+        reset = window.setTimeout(() => button.textContent = '复制代码', 2200);
       };
-      pre.appendChild(button);
+      pre.before(block);
+      block.append(button, pre);
     });
   </script>
 </Shell>

@@ -1,13 +1,15 @@
 ---
 import Shell from '../layouts/Shell.astro';
 import {personalMode} from '../posts';
+import {site} from '../site';
 ---
-<Shell title="关于">
+<Shell title="关于" description={`关于「${site.title}」和 ${site.author} 这个名字的来历。`}>
   <h1 class="heading">关于这里</h1>
   <div class="prose">
-    <p><em>Life is all about choice.</em></p>
-    <p>把这五个词的首字母连起来，便有了 liaac.cn。</p>
+    <p><em lang="en">{site.motto}</em></p>
+    <p>把这五个词的首字母连起来，便有了 {site.author}。我用它做域名，也用它署名。</p>
     <p>这里记下做项目时绕过的弯路，也记下那些当时看起来很平常、后来才发现重要的选择。</p>
+    <p>可以按年份翻翻<a href="/archives/">文章归档</a>，也可以用 <a href="/rss.xml">RSS 订阅</a>新文章。</p>
     {!personalMode && <>
       <hr/>
       <p class="quiet">本站是「记录的地平线」的独立设计示例。文章和日期均为演示内容。</p>

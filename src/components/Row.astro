@@ -1,10 +1,10 @@
 ---
-import { dateText, isDraft, type Post } from '../posts';
+import { dateText, isDraft, postUrl, type Post } from '../posts';
 interface Props { post: Post; mini?: boolean }
 const { post, mini = false } = Astro.props;
 const date=dateText(post);
 ---
-<a class:list={['postrow',{mini}]} href={'/posts/'+post.id+'/'}>
+<a class:list={['postrow',{mini}]} href={postUrl(post)}>
   <time datetime={date}>{mini?date.slice(5).replace('-','.') :date.replaceAll('-','.')}</time>
   <div class="min-w-0">
     <h3>{isDraft(post) && <span class="quiet">[草稿] </span>}{post.data.title}</h3>

@@ -1,8 +1,19 @@
 ---
 import '../styles/site.css';
 import {personalMode} from '../posts';
-interface Props { title?: string; description?: string; }
-const {title, description='后端开发、个人项目和生活随笔。'} = Astro.props;
+import {site} from '../site';
+interface Props {
+  title?: string;
+  description?: string;
+  published?: Date;
+  noIndex?: boolean;
+}
+const {title, description=site.description, published, noIndex=false} = Astro.props;
+const pageTitle = title ? title + ' · ' + site.title : site.title;
+const canonical = new URL(Astro.url.pathname, site.url);
+const cover = new URL('/share.png', site.url);
+const domain = new URL(site.url).hostname;
+const dot = domain.indexOf('.');
 const links = [['/', '文章'], ['/archives/', '归档'], ['/projects/', '项目'], ['/about/', '关于']];
 ---
 <!doctype html>
@@ -11,8 +22,23 @@ const links = [['/', '文章'], ['/archives/', '归档'], ['/projects/', '项目
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content={site.author} />
+    <title>{pageTitle}</title>
     <link rel="icon" href="/sun.svg" />
-    <title>{title ? title + ' · 记录的地平线' : '记录的地平线'}</title>
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    {noIndex ? <meta name="robots" content="noindex" /> : <>
+      <link rel="canonical" href={canonical} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:type" content={published ? 'article' : 'website'} />
+      <meta property="og:locale" content="zh_CN" />
+      <meta property="og:site_name" content={site.title} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={cover} />
+      <meta property="og:image:alt" content={site.title + ' · 山海与落日'} />
+      <meta name="twitter:card" content="summary_large_image" />
+      {published && <meta property="article:published_time" content={published.toISOString()} />}
+    </>}
     <script is:inline>
       let night = matchMedia('(prefers-color-scheme: dark)').matches;
       try {night = (localStorage.getItem('liaac-theme') ?? (night ? 'dark':'light'))==='dark'} catch {}
@@ -20,10 +46,11 @@ const links = [['/', '文章'], ['/archives/', '归档'], ['/projects/', '项目
     </script>
   </head>
   <body>
+    <a href="#main" class="skip">跳到正文</a>
     <div class="max-w-[808px] px-5 sm:px-8 mx-auto min-h-screen flex flex-col">
       <header class="mast flex items-center justify-between">
-        <a href="/" class="brand flex items-center gap-2.5" aria-label="记录的地平线首页">
-          <img src="/sun.svg" alt="" width="32" height="32"/><span>liaac<span class="quiet">.cn</span></span>
+        <a href="/" class="brand flex items-center gap-2.5" aria-label={site.title + '首页'}>
+          <img src="/sun.svg" alt="" width="32" height="32"/><span>{domain.slice(0,dot)}<span class="quiet">{domain.slice(dot)}</span></span>
         </a>
         <nav class="flex items-center gap-5 sm:gap-7" aria-label="主导航">
           {links.map(([href,label])=><a href={href} aria-current={(Astro.url.pathname===href || (href==='/' && Astro.url.pathname.startsWith('/posts/'))) ? 'page':undefined}>{label}</a>)}
@@ -31,25 +58,32 @@ const links = [['/', '文章'], ['/archives/', '归档'], ['/projects/', '项目
             <a href="/search/" class="tool" aria-label="搜索文章" title="搜索文章 (⌘ K / Ctrl K)">
               <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
             </a>
-            <button id="mode" class="tool" aria-label="切换深浅色" title="切换深浅色">
+            <button id="mode" class="tool" aria-label="深色模式" title="切换深浅色" aria-pressed="false">
               <svg class="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
               <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
             </button>
           </div>
         </nav>
       </header>
-      <main class="flex-1"><slot /></main>
-      <footer class="mt-14 flex justify-between py-6 text-xs quiet border-t border-line">
-        <span>© LIAAC{!personalMode && '　·　示例站'}</span><span>Built with Astro</span>
+      <main id="main" tabindex="-1" class="flex-1"><slot /></main>
+      <footer class="mt-14 flex flex-wrap items-center justify-between gap-x-4 py-5 text-xs quiet border-t border-line">
+        <span>© {site.author}{!personalMode && ' · 示例站'}</span>
+        <div class="flex items-center gap-4">
+          <a href="/rss.xml" class="py-2" aria-label="RSS 订阅">RSS</a>
+          <span>Built with Astro</span>
+        </div>
       </footer>
     </div>
     <script>
-      document.querySelector('#mode')?.addEventListener('click',()=>{
+      const mode = document.querySelector<HTMLButtonElement>('#mode')!;
+      mode.ariaPressed = String(document.documentElement.classList.contains('dark'));
+      mode.addEventListener('click',()=>{
         const dark=document.documentElement.classList.toggle('dark');
+        mode.ariaPressed = String(dark);
         try {localStorage.setItem('liaac-theme',dark?'dark':'light')} catch {}
       });
       document.addEventListener('keydown',e=>{
-        if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==='k'){
+        if(!e.isComposing && !document.querySelector('dialog[open]') && (e.metaKey || e.ctrlKey) && e.key.toLowerCase()==='k'){
           e.preventDefault();
           const input=document.querySelector<HTMLInputElement>('#query');
           if(input) input.focus(); else location.assign('/search/');

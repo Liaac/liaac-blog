@@ -19,6 +19,8 @@ button,summary{cursor:pointer}
 a:hover,.postrow:hover h3,.tool:hover{color:var(--link)}
 a,button,h3{transition:color .15s,background-color .15s}
 :focus-visible{outline:2px solid var(--link);outline-offset:4px}
+.skip{position:fixed;z-index:10;left:1rem;top:1rem;padding:8px 12px;background:var(--bg);border-radius:6px}
+.skip:not(:focus){transform:translateY(-200%)}
 .mast{height:84px}
 .brand{font-family:ui-rounded,system-ui,sans-serif;letter-spacing:-.7px;font-size:19px;font-weight:670}
 .brand .quiet{font-weight:400}
@@ -26,7 +28,7 @@ nav{font-size:14px}
 nav>a{position:relative;line-height:42px}
 nav a[aria-current]{color:var(--text);font-weight:600}
 nav a[aria-current]::after{position:absolute;content:"";left:22%;bottom:1px;width:56%;height:2px;border-radius:3px;background:var(--warm)}
-.tool{display:grid;place-items:center;height:40px;width:24px}
+.tool{display:grid;place-items:center;height:42px;width:36px}
 .tool svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .sun,.dark .moon{display:none}
 .dark .sun{display:block}
@@ -36,7 +38,7 @@ nav a[aria-current]::after{position:absolute;content:"";left:22%;bottom:1px;widt
 .intro{font-size:15px;color:var(--secondary)}
 .sea{position:absolute;width:46%;right:-1%;color:var(--link);top:50%;transform:translateY(-50%)}
 .dark .sea{opacity:.89;filter:saturate(.85)}
-.postrow{display:grid;grid-template-columns:98px 1fr auto;align-items:baseline;gap:15px;padding:22px 0;border-bottom:1px solid var(--hairline)}
+.postrow{display:grid;grid-template-columns:98px 1fr auto;align-items:baseline;gap:15px;padding:22px 0;border-bottom:1px solid var(--hairline);overflow-wrap:anywhere}
 .postrow time{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em;font-family:ui-monospace,monospace}
 .postrow h3{font-size:17px;font-weight:550;line-height:1.55;letter-spacing:.01em}
 .postrow p{font-size:14px;line-height:1.7;margin:6px 0 0}
@@ -47,16 +49,28 @@ nav a[aria-current]::after{position:absolute;content:"";left:22%;bottom:1px;widt
 .heading{font-weight:650;font-size:29px;letter-spacing:.02em;margin:44px 0 26px}
 .chip{font-size:14px;padding:7px 13px;color:var(--secondary);border-radius:8px}
 .chip[aria-pressed=true]{color:var(--link);background:var(--soft);font-weight:600}
-.prose{font-size:17px;line-height:1.94;overflow-wrap:break-word;letter-spacing:.015em}
+.prose{font-size:17px;line-height:1.94;overflow-wrap:anywhere;letter-spacing:.015em}
 .prose p{margin:1.15em 0}
 .prose em{font-family:Georgia,serif}
 .prose a,.toc a{color:var(--link);text-decoration:underline;text-underline-offset:4px}
 .prose h2{margin:1.5em 0 .5em;font-size:1.32em;font-weight:600;scroll-margin-top:2rem}
+.prose h2:target{color:var(--link);text-decoration:underline var(--warm);text-underline-offset:6px}
+.prose h3{font-weight:600;font-size:1.12em;margin-top:1.4em}
+.prose :is(ul,ol){padding-left:1.5em;margin:.7em 0}
+.prose ul{list-style:disc}
+.prose ol{list-style:decimal}
+.prose table{display:block;overflow-x:auto;font-size:.92em}
+.prose :is(th,td){padding:6px 12px;border:1px solid var(--hairline)}
+.prose img{height:auto;border-radius:8px}
+.prose .zoom{cursor:zoom-in;max-width:100%;display:block;margin-inline:auto}
 .prose hr{border-color:var(--hairline);margin:2em 0}
 .prose blockquote{border-left:3px solid var(--link);padding-left:16px;color:var(--secondary)}
 .prose :not(pre)>code{border-radius:5px;background:var(--soft);padding:2px 5px}
-.prose pre{font-size:14px;position:relative;overflow:auto;padding:36px 18px 16px;border-radius:10px}
-.copy{position:absolute;top:5px;right:12px;font:12px/26px system-ui;color:#d0dbe4}
+.prose pre{font-size:14px;overflow:auto;padding:16px 18px;border-radius:10px;tab-size:4}
+.code-block{position:relative;margin:1.2em 0}
+.code-block pre{padding-top:42px}
+.copy{position:absolute;top:4px;right:8px;padding:0 8px;font:13px/32px system-ui;color:#d0dbe4;border-radius:5px}
+.copy:is(:hover,:focus-visible){color:white;background:#374251;outline-color:white;outline-offset:1px}
 .toc{padding:15px 20px;font-size:15px;background:var(--soft);border-radius:10px;line-height:2}
 .toc a{display:block;margin-left:18px}
 .calc{background:var(--soft)}
@@ -85,4 +99,4 @@ nav a[aria-current]::after{position:absolute;content:"";left:22%;bottom:1px;widt
   .mast nav{gap:clamp(11px,4vw,20px);font-size:14px}
   .chip{padding-inline:9px}
 }
-@media(max-width:355px){.mast nav{gap:10px;font-size:13px}.brand img{width:27px}}
+@media(max-width:355px){.mast nav{gap:10px;font-size:13px}.brand img{width:27px}.tool{width:30px}}

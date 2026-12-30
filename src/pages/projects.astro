@@ -4,7 +4,7 @@ import Row from '../components/Row.astro';
 import {getPosts} from '../posts';
 const projects=(await getPosts()).filter(p=>p.data.tag==='项目');
 ---
-<Shell title="项目">
+<Shell title="项目" description="记录个人项目的设计、实现和取舍。">
   <h1 class="heading">项目手记</h1>
   {projects.map(p=><Row post={p}/>)}
   {projects.length===0 && <p class="quiet">暂无项目手记。</p>}
